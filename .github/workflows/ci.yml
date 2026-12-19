@@ -1,0 +1,55 @@
+name: CI Build Verification
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  verify-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck TypeScript
+        run: npm run lint
+
+      - name: Build production frontend bundle
+        run: npm run build
+
+      - name: Verify production server startup
+        env:
+          NODE_ENV: production
+          PORT: "3099"
+        run: |
+          node -e '
+          const { spawn } = require("child_process");
+          const srv = spawn("node", ["server.ts"], { stdio: "pipe" });
+          (async () => {
+            for (let i = 0; i < 30; i++) {
+              try {
+                const res = await fetch("http://127.0.0.1:3099/api/content");
+                if (res.ok) {
+                  srv.kill("SIGTERM");
+                  process.exit(0);
+                }
+              } catch {}
+              await new Promise((r) => setTimeout(r, 200));
+            }
+            srv.kill("SIGKILL");
+            process.exit(1);
+          })();
+          '

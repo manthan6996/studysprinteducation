@@ -1,0 +1,8 @@
+{
+  "name": "Remix StudySprint — Smart Study Planner",
+  "description": "A personal study tracker and smart planner to log study sessions, spot weaker subjects, track weekly goals, and stay ahead with timely revision reminders.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
